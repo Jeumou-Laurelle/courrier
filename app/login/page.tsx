@@ -3,38 +3,44 @@
 import type React from "react"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useAuth } from "@/components/auth-provider"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { useAuth } from "@/components/auth-provider"
-import { Mail, Lock, User, AlertCircle, Eye, EyeOff, Shield, Users } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Eye, EyeOff, Mail, Lock, User, AlertCircle, CheckCircle } from "lucide-react"
 
 export default function LoginPage() {
-  const [credentials, setCredentials] = useState({ username: "", password: "" })
+  const { login } = useAuth()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const { login } = useAuth()
-  const router = useRouter()
 
-  // Comptes de démonstration
   const demoAccounts = [
-    { username: "admin", password: "admin123", role: "Administrateur", description: "Accès complet au système" },
     {
-      username: "manager",
-      password: "manager123",
-      role: "Gestionnaire",
-      description: "Gestion des courriers et validation",
+      name: "Pierre Durand",
+      role: "Administrateur",
+      email: "pierre.durand@luvvix.com",
+      password: "admin123",
+      color: "bg-red-100 text-red-800",
     },
     {
-      username: "user",
-      password: "user123",
+      name: "Sophie Leroy",
+      role: "Gestionnaire",
+      email: "sophie.leroy@luvvix.com",
+      password: "gestionnaire123",
+      color: "bg-blue-100 text-blue-800",
+    },
+    {
+      name: "Jean Martin",
       role: "Utilisateur",
-      description: "Consultation et création de courriers",
+      email: "jean.martin@luvvix.com",
+      password: "utilisateur123",
+      color: "bg-green-100 text-green-800",
     },
   ]
 
@@ -44,206 +50,181 @@ export default function LoginPage() {
     setIsLoading(true)
 
     try {
-      // Simulation de l'authentification
+      // Simulation d'une authentification
       await new Promise((resolve) => setTimeout(resolve, 1000))
 
-      const success = await login(credentials.username, credentials.password)
-      if (success) {
-        router.push("/")
+      const account = demoAccounts.find((acc) => acc.email === email && acc.password === password)
+
+      if (account) {
+        login({
+          id: account.email,
+          name: account.name,
+          email: account.email,
+          role: account.role,
+        })
       } else {
-        setError("Identifiants incorrects. Veuillez vérifier votre nom d'utilisateur et mot de passe.")
+        setError("Email ou mot de passe incorrect")
       }
     } catch (err) {
-      setError("Une erreur est survenue lors de la connexion. Veuillez réessayer.")
+      setError("Une erreur est survenue lors de la connexion")
     } finally {
       setIsLoading(false)
     }
   }
 
   const handleDemoLogin = (account: (typeof demoAccounts)[0]) => {
-    setCredentials({ username: account.username, password: account.password })
+    setEmail(account.email)
+    setPassword(account.password)
+    login({
+      id: account.email,
+      name: account.name,
+      email: account.email,
+      role: account.role,
+    })
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
       {/* Arrière-plan décoratif */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-400/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-400/20 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/10 rounded-full blur-3xl"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-blue-400/10 to-purple-600/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-emerald-400/10 to-blue-600/10 rounded-full blur-3xl"></div>
       </div>
 
-      <div className="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-        {/* Section gauche - Branding */}
-        <div className="text-center lg:text-left space-y-8">
-          <div className="space-y-4">
-            <div className="flex items-center justify-center lg:justify-start space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-xl flex items-center justify-center">
-                <Mail className="h-6 w-6 text-white" />
-              </div>
-              <h1 className="text-3xl font-bold text-white">LuvviX Courrier</h1>
-            </div>
-            <p className="text-xl text-blue-100">Système de gestion électronique de correspondance</p>
-            <p className="text-blue-200 max-w-md">
-              Gérez vos courriers entrants et sortants, numérisez vos documents et automatisez vos workflows de
-              validation avec notre solution complète.
-            </p>
+      <div className="relative w-full max-w-md">
+        {/* Logo et titre */}
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <Mail className="h-8 w-8 text-white" />
           </div>
-
-          {/* Fonctionnalités */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center">
-              <Mail className="h-8 w-8 text-blue-300 mx-auto mb-2" />
-              <h3 className="font-semibold text-white mb-1">Courriers</h3>
-              <p className="text-sm text-blue-200">Gestion complète</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center">
-              <Shield className="h-8 w-8 text-green-300 mx-auto mb-2" />
-              <h3 className="font-semibold text-white mb-1">Sécurité</h3>
-              <p className="text-sm text-blue-200">Données protégées</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center">
-              <Users className="h-8 w-8 text-purple-300 mx-auto mb-2" />
-              <h3 className="font-semibold text-white mb-1">Collaboration</h3>
-              <p className="text-sm text-blue-200">Travail d'équipe</p>
-            </div>
-          </div>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+            LuvviX Courrier
+          </h1>
+          <p className="text-slate-600 mt-2">Gestion Électronique de Correspondance</p>
         </div>
 
-        {/* Section droite - Formulaire de connexion */}
-        <div className="w-full max-w-md mx-auto">
-          <Card className="border-0 shadow-2xl bg-white/95 backdrop-blur-sm">
-            <CardHeader className="text-center space-y-2">
-              <CardTitle className="text-2xl font-bold text-slate-900">Connexion</CardTitle>
-              <CardDescription className="text-slate-600">Accédez à votre espace de travail sécurisé</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
+        {/* Formulaire de connexion */}
+        <Card className="border-0 shadow-2xl bg-white/80 backdrop-blur-sm">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl font-bold text-center">Connexion</CardTitle>
+            <CardDescription className="text-center">
+              Connectez-vous à votre espace de gestion des courriers
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Adresse email</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="votre.email@luvvix.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Mot de passe</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Votre mot de passe"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 pr-10"
+                    required
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+
               {error && (
-                <Alert className="border-red-200 bg-red-50">
-                  <AlertCircle className="h-4 w-4 text-red-600" />
-                  <AlertDescription className="text-red-800">{error}</AlertDescription>
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="username" className="text-sm font-medium text-slate-700">
-                    Nom d'utilisateur
-                  </Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-                    <Input
-                      id="username"
-                      type="text"
-                      placeholder="Votre nom d'utilisateur"
-                      value={credentials.username}
-                      onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
-                      className="pl-10 bg-slate-50 border-slate-200 focus:bg-white"
-                      required
-                    />
-                  </div>
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? (
+                  <>
+                    <div className="mr-2 h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    Connexion...
+                  </>
+                ) : (
+                  "Se connecter"
+                )}
+              </Button>
+            </form>
+
+            {/* Comptes de démonstration */}
+            <div className="space-y-4">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-slate-200" />
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="password" className="text-sm font-medium text-slate-700">
-                    Mot de passe
-                  </Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Votre mot de passe"
-                      value={credentials.password}
-                      onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
-                      className="pl-10 pr-10 bg-slate-50 border-slate-200 focus:bg-white"
-                      required
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4 text-slate-400" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-slate-400" />
-                      )}
-                    </Button>
-                  </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-white px-2 text-slate-500">Comptes de démonstration</span>
                 </div>
+              </div>
 
-                <Button
-                  type="submit"
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <>
-                      <div className="mr-2 h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      Connexion...
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="mr-2 h-4 w-4" />
-                      Se connecter
-                    </>
-                  )}
-                </Button>
-              </form>
-
-              {/* Comptes de démonstration */}
-              <div className="space-y-4">
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-200"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-white text-slate-500">Comptes de démonstration</span>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  {demoAccounts.map((account, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-between p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-                      onClick={() => handleDemoLogin(account)}
-                    >
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-gradient-to-br from-slate-400 to-slate-600 rounded-full flex items-center justify-center">
-                          <span className="text-xs font-bold text-white">
-                            {account.username.charAt(0).toUpperCase()}
-                          </span>
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-slate-900">{account.username}</p>
-                          <p className="text-xs text-slate-600">{account.description}</p>
-                        </div>
+              <div className="space-y-2">
+                {demoAccounts.map((account, index) => (
+                  <Button
+                    key={index}
+                    variant="outline"
+                    className="w-full justify-start h-auto p-3 bg-transparent hover:bg-slate-50"
+                    onClick={() => handleDemoLogin(account)}
+                  >
+                    <div className="flex items-center space-x-3 w-full">
+                      <div className="w-8 h-8 bg-gradient-to-br from-slate-400 to-slate-600 rounded-full flex items-center justify-center">
+                        <span className="text-white text-sm font-medium">
+                          {account.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")}
+                        </span>
                       </div>
-                      <Badge variant="outline" className="text-xs">
+                      <div className="flex-1 text-left">
+                        <p className="font-medium text-slate-900">{account.name}</p>
+                        <p className="text-sm text-slate-600">{account.email}</p>
+                      </div>
+                      <Badge variant="outline" className={account.color}>
                         {account.role}
                       </Badge>
                     </div>
-                  ))}
-                </div>
-
-                <p className="text-xs text-slate-500 text-center">
-                  Cliquez sur un compte pour remplir automatiquement les champs
-                </p>
+                  </Button>
+                ))}
               </div>
-            </CardContent>
-          </Card>
 
-          {/* Informations de sécurité */}
-          <div className="mt-6 text-center">
-            <p className="text-sm text-blue-200">
-              <Shield className="inline h-4 w-4 mr-1" />
-              Connexion sécurisée SSL/TLS
-            </p>
-          </div>
+              <Alert>
+                <CheckCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Cliquez sur un compte pour vous connecter automatiquement en mode démonstration.
+                </AlertDescription>
+              </Alert>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Footer */}
+        <div className="text-center mt-8 text-sm text-slate-500">
+          <p>© 2024 LuvviX Corporation. Tous droits réservés.</p>
         </div>
       </div>
     </div>
