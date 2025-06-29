@@ -2,13 +2,15 @@
 
 import type React from "react"
 import { createContext, useContext, useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 
 interface User {
   id: string
   name: string
   email: string
-  role: "admin" | "manager" | "user"
-  department?: string
+  role: "admin" | "manager" | "user" | "viewer"
+  department: string
+  permissions: string[]
 }
 
 interface AuthContextType {
@@ -25,38 +27,56 @@ const demoAccounts = [
   {
     id: "1",
     name: "Marie Dubois",
-    email: "marie.dubois@luvvix.com",
-    password: "demo123",
+    email: "admin@luvvix.com",
+    password: "admin123",
     role: "admin" as const,
     department: "Direction",
+    permissions: ["read", "write", "delete", "admin", "archive", "signature"],
   },
   {
     id: "2",
     name: "Jean Martin",
-    email: "jean.martin@luvvix.com",
-    password: "demo123",
+    email: "manager@luvvix.com",
+    password: "manager123",
     role: "manager" as const,
     department: "Secrétariat",
+    permissions: ["read", "write", "assign", "validate"],
   },
   {
     id: "3",
     name: "Sophie Laurent",
-    email: "sophie.laurent@luvvix.com",
-    password: "demo123",
+    email: "user@luvvix.com",
+    password: "user123",
     role: "user" as const,
     department: "Comptabilité",
+    permissions: ["read", "write", "comment"],
+  },
+  {
+    id: "4",
+    name: "Pierre Durand",
+    email: "viewer@luvvix.com",
+    password: "viewer123",
+    role: "viewer" as const,
+    department: "Ressources Humaines",
+    permissions: ["read"],
   },
 ]
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const router = useRouter()
 
   useEffect(() => {
-    // Vérifier si l'utilisateur est déjà connecté
-    const savedUser = localStorage.getItem("luvvix-user")
+    // Vérifier si l'utilisateur est connecté au chargement
+    const savedUser = localStorage.getItem("luvvix_user")
     if (savedUser) {
-      setUser(JSON.parse(savedUser))
+      try {
+        setUser(JSON.parse(savedUser))
+      } catch (error) {
+        console.error("Erreur lors de la récupération de l'utilisateur:", error)
+        localStorage.removeItem("luvvix_user")
+      }
     }
     setIsLoading(false)
   }, [])
@@ -72,7 +92,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (account) {
       const { password: _, ...userWithoutPassword } = account
       setUser(userWithoutPassword)
-      localStorage.setItem("luvvix-user", JSON.stringify(userWithoutPassword))
+      localStorage.setItem("luvvix_user", JSON.stringify(userWithoutPassword))
       setIsLoading(false)
       return true
     }
@@ -83,7 +103,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = () => {
     setUser(null)
-    localStorage.removeItem("luvvix-user")
+    localStorage.removeItem("luvvix_user")
+    router.push("/login")
   }
 
   return <AuthContext.Provider value={{ user, login, logout, isLoading }}>{children}</AuthContext.Provider>
