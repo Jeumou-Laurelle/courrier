@@ -1,77 +1,51 @@
 import { neon } from "@neondatabase/serverless"
 
 if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is not defined")
+  throw new Error("DATABASE_URL must be defined")
 }
 
 export const sql = neon(process.env.DATABASE_URL)
 
 // Types pour la base de données
-export interface User {
-  id: number
-  username: string
-  email: string
-  password_hash: string
-  first_name: string
-  last_name: string
-  role: "admin" | "manager" | "user" | "viewer"
-  department?: string
-  is_active: boolean
-  created_at: string
-  updated_at: string
-}
-
 export interface Document {
-  id: number
+  id: string
   reference: string
-  subject: string
-  description?: string
-  sender_name?: string
-  sender_email?: string
-  sender_address?: string
-  recipient_name?: string
-  recipient_email?: string
-  document_type: "incoming" | "outgoing" | "internal"
-  category_id?: number
-  priority_id?: number
-  status_id?: number
-  assigned_to?: number
-  created_by: number
-  received_date?: string
-  due_date?: string
-  processed_date?: string
-  archived_date?: string
-  file_path?: string
-  file_name?: string
-  file_size?: number
-  file_type?: string
-  is_confidential: boolean
-  is_archived: boolean
-  created_at: string
-  updated_at: string
+  title: string
+  content?: string
+  type: "incoming" | "outgoing"
+  status: "pending" | "processing" | "completed" | "archived"
+  priority: "low" | "medium" | "high" | "urgent"
+  category_id?: string
+  assigned_to?: string
+  created_at: Date
+  updated_at: Date
+  due_date?: Date
+  tags?: string[]
 }
 
 export interface Category {
-  id: number
+  id: string
   name: string
   description?: string
   color: string
+  created_at: Date
+}
+
+export interface User {
+  id: string
+  name: string
+  email: string
+  role: "admin" | "manager" | "user"
+  department?: string
+  created_at: Date
   is_active: boolean
-  created_at: string
 }
 
-export interface Priority {
-  id: number
-  name: string
-  level: number
-  color: string
-  delay_days: number
-}
-
-export interface Status {
-  id: number
-  name: string
-  description?: string
-  color: string
-  is_final: boolean
+export interface DocumentHistory {
+  id: string
+  document_id: string
+  action: string
+  user_id: string
+  comment?: string
+  created_at: Date
 }

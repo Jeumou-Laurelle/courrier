@@ -2,78 +2,88 @@
 
 import type React from "react"
 import { createContext, useContext, useState, useEffect } from "react"
-import { useRouter, usePathname } from "next/navigation"
 
 interface User {
   id: string
   name: string
   email: string
-  role: string
+  role: "admin" | "manager" | "user"
+  department?: string
 }
 
 interface AuthContextType {
   user: User | null
-  login: (user: User) => void
+  login: (email: string, password: string) => Promise<boolean>
   logout: () => void
   isLoading: boolean
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
+// Comptes de démonstration
+const demoAccounts = [
+  {
+    id: "1",
+    name: "Marie Dubois",
+    email: "marie.dubois@luvvix.com",
+    password: "demo123",
+    role: "admin" as const,
+    department: "Direction",
+  },
+  {
+    id: "2",
+    name: "Jean Martin",
+    email: "jean.martin@luvvix.com",
+    password: "demo123",
+    role: "manager" as const,
+    department: "Secrétariat",
+  },
+  {
+    id: "3",
+    name: "Sophie Laurent",
+    email: "sophie.laurent@luvvix.com",
+    password: "demo123",
+    role: "user" as const,
+    department: "Comptabilité",
+  },
+]
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const router = useRouter()
-  const pathname = usePathname()
 
   useEffect(() => {
-    // Vérifier si l'utilisateur est connecté au chargement
+    // Vérifier si l'utilisateur est déjà connecté
     const savedUser = localStorage.getItem("luvvix-user")
     if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser))
-      } catch (error) {
-        console.error("Erreur lors de la récupération de l'utilisateur:", error)
-        localStorage.removeItem("luvvix-user")
-      }
+      setUser(JSON.parse(savedUser))
     }
     setIsLoading(false)
   }, [])
 
-  useEffect(() => {
-    // Redirection automatique
-    if (!isLoading) {
-      if (!user && pathname !== "/login") {
-        router.push("/login")
-      } else if (user && pathname === "/login") {
-        router.push("/")
-      }
-    }
-  }, [user, pathname, router, isLoading])
+  const login = async (email: string, password: string): Promise<boolean> => {
+    setIsLoading(true)
 
-  const login = (userData: User) => {
-    setUser(userData)
-    localStorage.setItem("luvvix-user", JSON.stringify(userData))
-    router.push("/")
+    // Simulation d'une requête API
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+
+    const account = demoAccounts.find((acc) => acc.email === email && acc.password === password)
+
+    if (account) {
+      const { password: _, ...userWithoutPassword } = account
+      setUser(userWithoutPassword)
+      localStorage.setItem("luvvix-user", JSON.stringify(userWithoutPassword))
+      setIsLoading(false)
+      return true
+    }
+
+    setIsLoading(false)
+    return false
   }
 
   const logout = () => {
     setUser(null)
     localStorage.removeItem("luvvix-user")
-    router.push("/login")
-  }
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-            <div className="w-8 h-8 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
-          </div>
-          <p className="text-slate-600">Chargement...</p>
-        </div>
-      </div>
-    )
   }
 
   return <AuthContext.Provider value={{ user, login, logout, isLoading }}>{children}</AuthContext.Provider>

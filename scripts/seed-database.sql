@@ -1,135 +1,113 @@
--- Script pour peupler la base de données avec des données de test
+-- Création des tables
+CREATE TABLE IF NOT EXISTS users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    role VARCHAR(50) NOT NULL CHECK (role IN ('admin', 'manager', 'user')),
+    department VARCHAR(255),
+    created_at TIMESTAMP DEFAULT NOW(),
+    is_active BOOLEAN DEFAULT true
+);
 
--- Vérifier et insérer les priorités si elles n'existent pas
-INSERT INTO priorities (name, level, color, delay_days) 
-SELECT 'Basse', 1, '#6B7280', 14
-WHERE NOT EXISTS (SELECT 1 FROM priorities WHERE name = 'Basse');
+CREATE TABLE IF NOT EXISTS categories (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    color VARCHAR(7) NOT NULL DEFAULT '#3B82F6',
+    created_at TIMESTAMP DEFAULT NOW()
+);
 
-INSERT INTO priorities (name, level, color, delay_days) 
-SELECT 'Normale', 2, '#3B82F6', 7
-WHERE NOT EXISTS (SELECT 1 FROM priorities WHERE name = 'Normale');
+CREATE TABLE IF NOT EXISTS documents (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    reference VARCHAR(50) UNIQUE NOT NULL,
+    title VARCHAR(500) NOT NULL,
+    content TEXT,
+    type VARCHAR(20) NOT NULL CHECK (type IN ('incoming', 'outgoing')),
+    status VARCHAR(20) NOT NULL CHECK (status IN ('pending', 'processing', 'completed', 'archived')),
+    priority VARCHAR(20) NOT NULL CHECK (priority IN ('low', 'medium', 'high', 'urgent')),
+    category_id UUID REFERENCES categories(id),
+    assigned_to UUID REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    due_date TIMESTAMP,
+    tags TEXT[]
+);
 
-INSERT INTO priorities (name, level, color, delay_days) 
-SELECT 'Haute', 3, '#F59E0B', 3
-WHERE NOT EXISTS (SELECT 1 FROM priorities WHERE name = 'Haute');
+CREATE TABLE IF NOT EXISTS document_history (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    document_id UUID REFERENCES documents(id) ON DELETE CASCADE,
+    action VARCHAR(255) NOT NULL,
+    user_id UUID REFERENCES users(id),
+    comment TEXT,
+    created_at TIMESTAMP DEFAULT NOW()
+);
 
-INSERT INTO priorities (name, level, color, delay_days) 
-SELECT 'Urgente', 4, '#EF4444', 1
-WHERE NOT EXISTS (SELECT 1 FROM priorities WHERE name = 'Urgente');
+-- Insertion des données de test
+INSERT INTO users (name, email, role, department) VALUES
+('Marie Dubois', 'marie.dubois@luvvix.com', 'admin', 'Direction'),
+('Jean Martin', 'jean.martin@luvvix.com', 'manager', 'Secrétariat'),
+('Sophie Laurent', 'sophie.laurent@luvvix.com', 'user', 'Comptabilité'),
+('Pierre Durand', 'pierre.durand@luvvix.com', 'user', 'Ressources Humaines'),
+('Claire Moreau', 'claire.moreau@luvvix.com', 'manager', 'Juridique')
+ON CONFLICT (email) DO NOTHING;
 
--- Vérifier et insérer les statuts si ils n'existent pas
-INSERT INTO statuses (name, description, color, is_final) 
-SELECT 'Nouveau', 'Document nouvellement reçu', '#6B7280', FALSE
-WHERE NOT EXISTS (SELECT 1 FROM statuses WHERE name = 'Nouveau');
+INSERT INTO categories (name, description, color) VALUES
+('Administratif', 'Documents administratifs généraux', '#3B82F6'),
+('Comptabilité', 'Factures, devis, documents comptables', '#10B981'),
+('Ressources Humaines', 'Contrats, congés, formations', '#F59E0B'),
+('Juridique', 'Contrats, litiges, conformité', '#EF4444'),
+('Commercial', 'Propositions, contrats clients', '#8B5CF6'),
+('Technique', 'Spécifications, manuels', '#6B7280')
+ON CONFLICT DO NOTHING;
 
-INSERT INTO statuses (name, description, color, is_final) 
-SELECT 'En attente', 'En attente de traitement', '#F59E0B', FALSE
-WHERE NOT EXISTS (SELECT 1 FROM statuses WHERE name = 'En attente');
-
-INSERT INTO statuses (name, description, color, is_final) 
-SELECT 'En cours', 'En cours de traitement', '#3B82F6', FALSE
-WHERE NOT EXISTS (SELECT 1 FROM statuses WHERE name = 'En cours');
-
-INSERT INTO statuses (name, description, color, is_final) 
-SELECT 'En validation', 'En attente de validation', '#8B5CF6', FALSE
-WHERE NOT EXISTS (SELECT 1 FROM statuses WHERE name = 'En validation');
-
-INSERT INTO statuses (name, description, color, is_final) 
-SELECT 'Validé', 'Document validé', '#10B981', TRUE
-WHERE NOT EXISTS (SELECT 1 FROM statuses WHERE name = 'Validé');
-
-INSERT INTO statuses (name, description, color, is_final) 
-SELECT 'Rejeté', 'Document rejeté', '#EF4444', TRUE
-WHERE NOT EXISTS (SELECT 1 FROM statuses WHERE name = 'Rejeté');
-
-INSERT INTO statuses (name, description, color, is_final) 
-SELECT 'Archivé', 'Document archivé', '#6B7280', TRUE
-WHERE NOT EXISTS (SELECT 1 FROM statuses WHERE name = 'Archivé');
-
--- Vérifier et insérer les catégories si elles n'existent pas
-INSERT INTO categories (name, description, color) 
-SELECT 'Facture', 'Factures fournisseurs et clients', '#3B82F6'
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Facture');
-
-INSERT INTO categories (name, description, color) 
-SELECT 'Contrat', 'Contrats et accords', '#8B5CF6'
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Contrat');
-
-INSERT INTO categories (name, description, color) 
-SELECT 'Réclamation', 'Réclamations clients', '#EF4444'
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Réclamation');
-
-INSERT INTO categories (name, description, color) 
-SELECT 'RH', 'Documents ressources humaines', '#10B981'
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'RH');
-
-INSERT INTO categories (name, description, color) 
-SELECT 'Juridique', 'Documents juridiques', '#F59E0B'
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Juridique');
-
-INSERT INTO categories (name, description, color) 
-SELECT 'Comptabilité', 'Documents comptables', '#06B6D4'
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Comptabilité');
-
--- Vérifier et insérer l'utilisateur admin si il n'existe pas
-INSERT INTO users (username, email, password_hash, first_name, last_name, role, department) 
-SELECT 'admin', 'admin@luvvix.com', '$2b$10$example_hash', 'Administrateur', 'Système', 'admin', 'IT'
-WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'admin');
-
--- Insérer quelques utilisateurs de test
-INSERT INTO users (username, email, password_hash, first_name, last_name, role, department) 
-SELECT 'jdupont', 'j.dupont@luvvix.com', '$2b$10$example_hash', 'Jean', 'Dupont', 'user', 'Commercial'
-WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'jdupont');
-
-INSERT INTO users (username, email, password_hash, first_name, last_name, role, department) 
-SELECT 'mmartin', 'm.martin@luvvix.com', '$2b$10$example_hash', 'Marie', 'Martin', 'manager', 'RH'
-WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'mmartin');
-
--- Insérer quelques documents de test
-INSERT INTO documents (reference, subject, description, document_type, category_id, priority_id, status_id, created_by, sender_name, sender_email, received_date, due_date)
+-- Insertion de documents de test
+WITH user_ids AS (
+    SELECT id, email FROM users WHERE email IN ('marie.dubois@luvvix.com', 'jean.martin@luvvix.com', 'sophie.laurent@luvvix.com')
+),
+category_ids AS (
+    SELECT id, name FROM categories WHERE name IN ('Administratif', 'Comptabilité', 'Commercial')
+)
+INSERT INTO documents (reference, title, content, type, status, priority, category_id, assigned_to, due_date, tags)
 SELECT 
-  'DOC-2024-001',
-  'Facture fournisseur ABC Corp',
-  'Facture pour matériel informatique',
-  'incoming',
-  (SELECT id FROM categories WHERE name = 'Facture' LIMIT 1),
-  (SELECT id FROM priorities WHERE name = 'Normale' LIMIT 1),
-  (SELECT id FROM statuses WHERE name = 'Nouveau' LIMIT 1),
-  (SELECT id FROM users WHERE username = 'admin' LIMIT 1),
-  'ABC Corporation',
-  'facturation@abc-corp.com',
-  CURRENT_DATE,
-  CURRENT_DATE + INTERVAL '7 days'
-WHERE NOT EXISTS (SELECT 1 FROM documents WHERE reference = 'DOC-2024-001');
+    'CE-2024-' || LPAD((ROW_NUMBER() OVER())::text, 4, '0'),
+    titles.title,
+    'Contenu du document ' || titles.title,
+    'incoming',
+    statuses.status,
+    priorities.priority,
+    (SELECT id FROM category_ids ORDER BY RANDOM() LIMIT 1),
+    (SELECT id FROM user_ids ORDER BY RANDOM() LIMIT 1),
+    NOW() + (RANDOM() * INTERVAL '30 days'),
+    ARRAY['urgent', 'important']
+FROM (
+    VALUES 
+    ('Demande de congés - Janvier 2024'),
+    ('Facture fournisseur ABC - Décembre'),
+    ('Contrat de maintenance informatique'),
+    ('Rapport mensuel des ventes'),
+    ('Demande de formation professionnelle'),
+    ('Réclamation client - Produit défectueux'),
+    ('Proposition commerciale - Projet XYZ'),
+    ('Convocation assemblée générale'),
+    ('Mise à jour politique de sécurité'),
+    ('Demande de remboursement frais'),
+    ('Contrat de prestation de service'),
+    ('Rapport d''audit interne')
+) AS titles(title)
+CROSS JOIN (
+    VALUES ('pending'), ('processing'), ('completed')
+) AS statuses(status)
+CROSS JOIN (
+    VALUES ('low'), ('medium'), ('high'), ('urgent')
+) AS priorities(priority)
+LIMIT 20;
 
-INSERT INTO documents (reference, subject, description, document_type, category_id, priority_id, status_id, created_by, recipient_name, recipient_email, due_date)
+-- Insertion d'historique pour quelques documents
+INSERT INTO document_history (document_id, action, user_id, comment)
 SELECT 
-  'DOC-2024-002',
-  'Contrat de prestation XYZ',
-  'Nouveau contrat de prestation de services',
-  'outgoing',
-  (SELECT id FROM categories WHERE name = 'Contrat' LIMIT 1),
-  (SELECT id FROM priorities WHERE name = 'Haute' LIMIT 1),
-  (SELECT id FROM statuses WHERE name = 'En cours' LIMIT 1),
-  (SELECT id FROM users WHERE username = 'admin' LIMIT 1),
-  'XYZ Services',
-  'contact@xyz-services.com',
-  CURRENT_DATE + INTERVAL '3 days'
-WHERE NOT EXISTS (SELECT 1 FROM documents WHERE reference = 'DOC-2024-002');
-
-INSERT INTO documents (reference, subject, description, document_type, category_id, priority_id, status_id, created_by, sender_name, sender_email, received_date, due_date, assigned_to)
-SELECT 
-  'DOC-2024-003',
-  'Réclamation client - Commande #12345',
-  'Client mécontent de la livraison tardive',
-  'incoming',
-  (SELECT id FROM categories WHERE name = 'Réclamation' LIMIT 1),
-  (SELECT id FROM priorities WHERE name = 'Urgente' LIMIT 1),
-  (SELECT id FROM statuses WHERE name = 'En attente' LIMIT 1),
-  (SELECT id FROM users WHERE username = 'admin' LIMIT 1),
-  'Pierre Durand',
-  'p.durand@email.com',
-  CURRENT_DATE - INTERVAL '1 day',
-  CURRENT_DATE + INTERVAL '1 day',
-  (SELECT id FROM users WHERE username = 'jdupont' LIMIT 1)
-WHERE NOT EXISTS (SELECT 1 FROM documents WHERE reference = 'DOC-2024-003');
+    d.id,
+    'Document créé',
+    (SELECT id FROM users WHERE email = 'marie.dubois@luvvix.com'),
+    'Document créé automatiquement'
+FROM documents d
+LIMIT 10;

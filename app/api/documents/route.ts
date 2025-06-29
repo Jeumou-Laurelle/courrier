@@ -4,30 +4,20 @@ import { sql } from "@/lib/database"
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const type = searchParams.get("type")
-    const status = searchParams.get("status")
-    const category = searchParams.get("category")
     const page = Number.parseInt(searchParams.get("page") || "1")
     const limit = Number.parseInt(searchParams.get("limit") || "10")
+    const type = searchParams.get("type")
+    const status = searchParams.get("status")
+    const search = searchParams.get("search")
+
     const offset = (page - 1) * limit
 
     let query = `
-      SELECT 
-        d.*,
-        c.name as category_name,
-        c.color as category_color,
-        p.name as priority_name,
-        p.color as priority_color,
-        s.name as status_name,
-        s.color as status_color,
-        u1.first_name || ' ' || u1.last_name as created_by_name,
-        u2.first_name || ' ' || u2.last_name as assigned_to_name
+      SELECT d.*, c.name as category_name, c.color as category_color,
+             u.name as assigned_user_name
       FROM documents d
       LEFT JOIN categories c ON d.category_id = c.id
-      LEFT JOIN priorities p ON d.priority_id = p.id
-      LEFT JOIN statuses s ON d.status_id = s.id
-      LEFT JOIN users u1 ON d.created_by = u1.id
-      LEFT JOIN users u2 ON d.assigned_to = u2.id
+      LEFT JOIN users u ON d.assigned_to = u.id
       WHERE 1=1
     `
 
@@ -35,20 +25,20 @@ export async function GET(request: NextRequest) {
     let paramIndex = 1
 
     if (type) {
-      query += ` AND d.document_type = $${paramIndex}`
+      query += ` AND d.type = $${paramIndex}`
       params.push(type)
       paramIndex++
     }
 
     if (status) {
-      query += ` AND d.status_id = $${paramIndex}`
-      params.push(Number.parseInt(status))
+      query += ` AND d.status = $${paramIndex}`
+      params.push(status)
       paramIndex++
     }
 
-    if (category) {
-      query += ` AND d.category_id = $${paramIndex}`
-      params.push(Number.parseInt(category))
+    if (search) {
+      query += ` AND (d.title ILIKE $${paramIndex} OR d.reference ILIKE $${paramIndex})`
+      params.push(`%${search}%`)
       paramIndex++
     }
 
@@ -57,86 +47,73 @@ export async function GET(request: NextRequest) {
 
     const documents = await sql(query, params)
 
-    // Compter le total pour la pagination
-    let countQuery = `SELECT COUNT(*) as total FROM documents d WHERE 1=1`
+    // Compter le total
+    let countQuery = `SELECT COUNT(*) FROM documents d WHERE 1=1`
     const countParams: any[] = []
     let countParamIndex = 1
 
     if (type) {
-      countQuery += ` AND d.document_type = $${countParamIndex}`
+      countQuery += ` AND d.type = $${countParamIndex}`
       countParams.push(type)
       countParamIndex++
     }
 
     if (status) {
-      countQuery += ` AND d.status_id = $${countParamIndex}`
-      countParams.push(Number.parseInt(status))
+      countQuery += ` AND d.status = $${countParamIndex}`
+      countParams.push(status)
       countParamIndex++
     }
 
-    if (category) {
-      countQuery += ` AND d.category_id = $${countParamIndex}`
-      countParams.push(Number.parseInt(category))
+    if (search) {
+      countQuery += ` AND (d.title ILIKE $${countParamIndex} OR d.reference ILIKE $${countParamIndex})`
+      countParams.push(`%${search}%`)
       countParamIndex++
     }
 
-    const [{ total }] = await sql(countQuery, countParams)
+    const [{ count }] = await sql(countQuery, countParams)
 
     return NextResponse.json({
       documents,
       pagination: {
         page,
         limit,
-        total: Number.parseInt(total),
-        pages: Math.ceil(Number.parseInt(total) / limit),
+        total: Number.parseInt(count),
+        pages: Math.ceil(Number.parseInt(count) / limit),
       },
     })
   } catch (error) {
-    console.error("Error fetching documents:", error)
-    return NextResponse.json({ error: "Erreur lors de la récupération des documents" }, { status: 500 })
+    console.error("Erreur lors de la récupération des documents:", error)
+    return NextResponse.json({ error: "Erreur interne du serveur" }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const {
-      subject,
-      description,
-      sender_name,
-      sender_email,
-      sender_address,
-      recipient_name,
-      recipient_email,
-      document_type,
-      category_id,
-      priority_id,
-      status_id,
-      assigned_to,
-      created_by,
-      received_date,
-      due_date,
-      is_confidential,
-    } = body
+    const { title, content, type, priority, category_id, assigned_to, due_date, tags } = body
 
     // Générer une référence unique
-    const reference = `DOC-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`
+    const year = new Date().getFullYear()
+    const prefix = type === "incoming" ? "CE" : "CS"
+    const countResult = await sql(
+      `SELECT COUNT(*) FROM documents WHERE type = $1 AND EXTRACT(YEAR FROM created_at) = $2`,
+      [type, year],
+    )
+    const count = Number.parseInt(countResult[0].count) + 1
+    const reference = `${prefix}-${year}-${count.toString().padStart(4, "0")}`
 
-    const result = await sql`
-      INSERT INTO documents (
-        reference, subject, description, sender_name, sender_email, sender_address,
-        recipient_name, recipient_email, document_type, category_id, priority_id,
-        status_id, assigned_to, created_by, received_date, due_date, is_confidential
-      ) VALUES (
-        ${reference}, ${subject}, ${description}, ${sender_name}, ${sender_email}, ${sender_address},
-        ${recipient_name}, ${recipient_email}, ${document_type}, ${category_id}, ${priority_id},
-        ${status_id}, ${assigned_to}, ${created_by}, ${received_date}, ${due_date}, ${is_confidential || false}
-      ) RETURNING *
-    `
+    const [document] = await sql(
+      `
+      INSERT INTO documents (reference, title, content, type, status, priority, category_id, assigned_to, due_date, tags)
+      VALUES ($1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9)
+      RETURNING *
+    `,
+      [reference, title, content, type, priority, category_id, assigned_to, due_date, tags],
+    )
 
-    return NextResponse.json(result[0], { status: 201 })
+    return NextResponse.json(document, { status: 201 })
   } catch (error) {
-    console.error("Error creating document:", error)
+    console.error("Erreur lors de la création du document:", error)
     return NextResponse.json({ error: "Erreur lors de la création du document" }, { status: 500 })
   }
 }
