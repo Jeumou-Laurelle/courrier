@@ -3,12 +3,12 @@
 import type React from "react"
 
 import { useState } from "react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Input } from "@/components/ui/input"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,264 +17,183 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import {
+  Home,
   Mail,
-  Search,
-  Plus,
-  Upload,
+  Send,
   Archive,
+  FileSignature,
   Settings,
+  Search,
   Bell,
-  User,
-  BarChart3,
-  Zap,
-  Shield,
-  KeyIcon as SignatureIcon,
-  ChevronDown,
   Menu,
-  X,
+  User,
+  LogOut,
+  Plus,
+  Scan,
+  FolderOpen,
+  Workflow,
 } from "lucide-react"
 
-interface NavigationProviderProps {
-  children: React.ReactNode
+interface NavigationItem {
+  name: string
+  href: string
+  icon: React.ComponentType<{ className?: string }>
+  badge?: number
 }
 
-export function NavigationProvider({ children }: NavigationProviderProps) {
-  const [searchQuery, setSearchQuery] = useState("")
+const navigationItems: NavigationItem[] = [
+  { name: "Tableau de bord", href: "/", icon: Home },
+  { name: "Courrier entrant", href: "/courrier-entrant", icon: Mail, badge: 12 },
+  { name: "Courrier sortant", href: "/courrier-sortant", icon: Send, badge: 3 },
+  { name: "Parapheur électronique", href: "/parapheur", icon: Workflow, badge: 5 },
+  { name: "GED", href: "/ged", icon: FolderOpen, badge: 2 },
+  { name: "Archives", href: "/archives", icon: Archive },
+  { name: "Signature électronique", href: "/signature-electronique", icon: FileSignature, badge: 8 },
+  { name: "Administration", href: "/administration", icon: Settings },
+]
+
+export function NavigationProvider({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const pathname = usePathname()
 
-  const navigationItems = [
-    { name: "Tableau de bord", href: "/", icon: BarChart3, count: null },
-    { name: "Courrier entrant", href: "/courrier-entrant", icon: Mail, count: 24 },
-    { name: "Courrier sortant", href: "/courrier-sortant", icon: Upload, count: 8 },
-    { name: "Archives", href: "/archives", icon: Archive, count: null },
-    { name: "Signature électronique", href: "/signature-electronique", icon: SignatureIcon, count: 5 },
-    { name: "Administration", href: "/administration", icon: Settings, count: null },
-  ]
+  const SidebarContent = () => (
+    <div className="flex h-full flex-col">
+      {/* Logo */}
+      <div className="flex h-16 items-center border-b px-6">
+        <Link href="/" className="flex items-center space-x-2">
+          <div className="h-8 w-8 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center">
+            <span className="text-white font-bold text-sm">LX</span>
+          </div>
+          <span className="font-bold text-xl">LuvviX Courrier</span>
+        </Link>
+      </div>
 
-  const quickActions = [
-    { name: "Nouveau courrier", icon: Plus, color: "bg-blue-600 hover:bg-blue-700", href: "/courrier-entrant" },
-    { name: "Scanner document", icon: Upload, color: "bg-emerald-600 hover:bg-emerald-700", href: "/courrier-entrant" },
-    {
-      name: "Signature électronique",
-      icon: SignatureIcon,
-      color: "bg-purple-600 hover:bg-purple-700",
-      href: "/signature-electronique",
-    },
-    { name: "Recherche avancée", icon: Search, color: "bg-orange-600 hover:bg-orange-700", href: "/archives" },
-  ]
+      {/* Navigation */}
+      <nav className="flex-1 space-y-1 px-4 py-4">
+        {navigationItems.map((item) => {
+          const isActive = pathname === item.href
+          return (
+            <Link
+              key={item.name}
+              href={item.href}
+              className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+              onClick={() => setSidebarOpen(false)}
+            >
+              <div className="flex items-center space-x-3">
+                <item.icon className="h-5 w-5" />
+                <span>{item.name}</span>
+              </div>
+              {item.badge && (
+                <Badge variant="secondary" className="ml-auto">
+                  {item.badge}
+                </Badge>
+              )}
+            </Link>
+          )
+        })}
+      </nav>
 
-  const workflowStats = [
-    { name: "Réception", count: 45, color: "bg-blue-500" },
-    { name: "Traitement", count: 32, color: "bg-yellow-500" },
-    { name: "Validation", count: 18, color: "bg-purple-500" },
-    { name: "Archivage", count: 156, color: "bg-green-500" },
-  ]
+      {/* Quick Actions */}
+      <div className="border-t p-4">
+        <div className="space-y-2">
+          <Button className="w-full justify-start bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800">
+            <Plus className="mr-2 h-4 w-4" />
+            Nouveau document
+          </Button>
+          <Button variant="outline" className="w-full justify-start bg-transparent">
+            <Scan className="mr-2 h-4 w-4" />
+            Scanner document
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
-      {/* Modern Header */}
-      <header className="bg-white/80 backdrop-blur-md border-b border-slate-200/60 px-6 py-4 sticky top-0 z-50">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-6">
-            <div className="flex items-center space-x-3">
-              <div className="relative">
-                <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-                  <Mail className="h-6 w-6 text-white" />
-                </div>
-                <div className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white"></div>
-              </div>
-              <div>
-                <Link href="/" className="block">
-                  <h1 className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
-                    LuvviX Courrier
-                  </h1>
-                  <p className="text-sm text-slate-500">Gestion Électronique Avancée</p>
-                </Link>
-              </div>
-            </div>
+    <div className="flex h-screen bg-slate-50">
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:border-r lg:bg-white lg:shadow-sm">
+        <SidebarContent />
+      </div>
 
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center space-x-1 bg-slate-100 rounded-full p-1">
-              <Link href="/">
-                <Button variant={pathname === "/" ? "default" : "ghost"} size="sm" className="rounded-full">
-                  <BarChart3 className="h-4 w-4 mr-2" />
-                  Dashboard
-                </Button>
-              </Link>
-              <Link href="/courrier-entrant">
-                <Button
-                  variant={pathname === "/courrier-entrant" ? "default" : "ghost"}
-                  size="sm"
-                  className="rounded-full"
-                >
-                  <Mail className="h-4 w-4 mr-2" />
-                  Courrier
-                </Button>
-              </Link>
-              <Link href="/archives">
-                <Button variant={pathname === "/archives" ? "default" : "ghost"} size="sm" className="rounded-full">
-                  <Archive className="h-4 w-4 mr-2" />
-                  Archives
-                </Button>
-              </Link>
-            </div>
+      {/* Mobile Sidebar */}
+      <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+        <SheetContent side="left" className="w-64 p-0">
+          <SidebarContent />
+        </SheetContent>
+      </Sheet>
 
-            {/* Mobile Menu Button */}
-            <Button variant="ghost" size="sm" className="lg:hidden" onClick={() => setSidebarOpen(!sidebarOpen)}>
-              {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            <div className="relative hidden md:block">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
-              <Input
-                placeholder="Rechercher un document, référence..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-80 bg-slate-50 border-slate-200 focus:bg-white transition-colors"
-              />
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Button variant="ghost" size="icon" className="relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full text-xs"></span>
+      {/* Main Content */}
+      <div className="flex flex-1 flex-col lg:pl-64">
+        {/* Header */}
+        <header className="sticky top-0 z-40 flex h-16 items-center gap-x-4 border-b bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="sm" className="lg:hidden">
+                <Menu className="h-5 w-5" />
               </Button>
+            </SheetTrigger>
+          </Sheet>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center space-x-2">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src="/placeholder.svg?height=32&width=32" />
-                      <AvatarFallback>AD</AvatarFallback>
-                    </Avatar>
-                    <div className="hidden md:block text-left">
-                      <p className="text-sm font-medium">Admin Système</p>
-                      <p className="text-xs text-slate-500">Administrateur</p>
-                    </div>
-                    <ChevronDown className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                    <User className="mr-2 h-4 w-4" />
-                    Profil
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Settings className="mr-2 h-4 w-4" />
-                    Paramètres
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Shield className="mr-2 h-4 w-4" />
-                    Sécurité
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>Déconnexion</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+          {/* Search */}
+          <div className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
+            <div className="relative flex flex-1 items-center">
+              <Search className="absolute left-3 h-4 w-4 text-slate-400" />
+              <Input placeholder="Rechercher documents, courriers..." className="pl-10 w-full max-w-lg" />
             </div>
           </div>
-        </div>
-      </header>
 
-      <div className="flex">
-        {/* Modern Sidebar */}
-        <aside
-          className={`${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white/50 backdrop-blur-sm border-r border-slate-200/60 transition-transform duration-300 ease-in-out`}
-        >
-          <div className="p-6 pt-20 lg:pt-6">
-            <div className="mb-8">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">Actions Rapides</h3>
-                <Button variant="ghost" size="sm">
-                  <Plus className="h-4 w-4" />
+          {/* Right side */}
+          <div className="flex items-center gap-x-4 lg:gap-x-6">
+            <Button variant="ghost" size="sm" className="relative">
+              <Bell className="h-5 w-5" />
+              <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs">
+                3
+              </Badge>
+            </Button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback>AD</AvatarFallback>
+                  </Avatar>
                 </Button>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {quickActions.map((action, index) => (
-                  <Link key={index} href={action.href}>
-                    <Button
-                      className={`${action.color} text-white h-auto p-3 flex flex-col items-center space-y-2 w-full`}
-                      onClick={() => setSidebarOpen(false)}
-                    >
-                      <action.icon className="h-5 w-5" />
-                      <span className="text-xs font-medium text-center">{action.name}</span>
-                    </Button>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <nav className="space-y-2">
-              <div className="mb-4">
-                <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-3">Navigation</h3>
-              </div>
-
-              {navigationItems.map((item, index) => {
-                const isActive = pathname === item.href
-                return (
-                  <Link key={index} href={item.href}>
-                    <Button
-                      variant={isActive ? "default" : "ghost"}
-                      className={`w-full justify-between h-11 ${
-                        isActive
-                          ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg"
-                          : "hover:bg-slate-100"
-                      }`}
-                      onClick={() => setSidebarOpen(false)}
-                    >
-                      <div className="flex items-center">
-                        <item.icon className="mr-3 h-4 w-4" />
-                        <span className="font-medium">{item.name}</span>
-                      </div>
-                      {item.count && (
-                        <Badge variant={isActive ? "secondary" : "outline"} className="ml-auto">
-                          {item.count}
-                        </Badge>
-                      )}
-                    </Button>
-                  </Link>
-                )
-              })}
-            </nav>
-
-            <div className="mt-8 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-100">
-              <div className="flex items-center space-x-3 mb-3">
-                <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                  <Zap className="h-4 w-4 text-white" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-slate-900">Workflow Actuel</h4>
-                  <p className="text-xs text-slate-600">Progression en temps réel</p>
-                </div>
-              </div>
-              <div className="space-y-2">
-                {workflowStats.map((stat, index) => (
-                  <div key={index} className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <div className={`w-2 h-2 rounded-full ${stat.color}`}></div>
-                      <span className="text-sm text-slate-700">{stat.name}</span>
-                    </div>
-                    <span className="text-sm font-semibold text-slate-900">{stat.count}</span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">Admin Système</p>
+                    <p className="text-xs leading-none text-muted-foreground">admin@luvvix.com</p>
                   </div>
-                ))}
-              </div>
-            </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <User className="mr-2 h-4 w-4" />
+                  <span>Profil</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Paramètres</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Se déconnecter</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-        </aside>
+        </header>
 
-        {/* Overlay for mobile */}
-        {sidebarOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />
-        )}
-
-        {/* Main Content */}
-        <main className="flex-1 min-h-screen">{children}</main>
+        {/* Page Content */}
+        <main className="flex-1 overflow-auto">{children}</main>
       </div>
     </div>
   )
