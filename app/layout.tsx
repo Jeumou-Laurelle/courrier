@@ -4,14 +4,14 @@ import { Inter } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/components/auth-provider"
-import { NavigationProvider } from "@/components/navigation"
-import { Toaster } from "@/components/ui/toaster"
+import { Navigation } from "@/components/navigation"
+import { Toaster } from "@/components/ui/sonner"
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "LuvviX Courrier - Gestion Électronique de Documents",
-  description: "Solution complète de gestion du courrier et des documents électroniques",
+  title: "LuvviX Courrier - Gestion Électronique de Correspondance",
+  description: "Système complet de gestion des courriers entrants et sortants avec numérisation et workflows",
     generator: 'v0.dev'
 }
 
@@ -25,9 +25,12 @@ export default function RootLayout({
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <AuthProvider>
-            <NavigationProvider>{children}</NavigationProvider>
+            <div className="min-h-screen bg-background">
+              <Navigation />
+              <main className="flex-1">{children}</main>
+            </div>
+            <Toaster />
           </AuthProvider>
-          <Toaster />
         </ThemeProvider>
       </body>
     </html>

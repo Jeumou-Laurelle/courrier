@@ -38,6 +38,7 @@ import {
   HardDrive,
   Wifi,
 } from "lucide-react"
+import { MailingListManager } from "@/components/mailing-lists"
 
 export default function Administration() {
   const [selectedTab, setSelectedTab] = useState("users")
@@ -455,6 +456,10 @@ export default function Administration() {
                 </Table>
               </CardContent>
             </Card>
+            {/* Nouvelle section après le tableau des utilisateurs */}
+            <div className="mt-8">
+              <MailingListManager />
+            </div>
           </TabsContent>
 
           <TabsContent value="settings">

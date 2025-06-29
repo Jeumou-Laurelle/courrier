@@ -10,159 +10,113 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  Shield,
-  Building2,
-  Users,
-  FileText,
-  Zap,
-  CheckCircle,
-  AlertCircle,
-} from "lucide-react"
+import { useAuth } from "@/components/auth-provider"
+import { Mail, Lock, User, AlertCircle, Eye, EyeOff, Shield, Users } from "lucide-react"
 
 export default function LoginPage() {
-  const [credentials, setCredentials] = useState({
-    identifier: "",
-    password: "",
-  })
+  const [credentials, setCredentials] = useState({ username: "", password: "" })
   const [showPassword, setShowPassword] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+  const { login } = useAuth()
   const router = useRouter()
 
-  // Utilisateurs de démonstration
-  const demoUsers = [
-    { identifier: "admin", password: "admin123", role: "Administrateur", name: "Jean Dupont" },
-    { identifier: "manager", password: "manager123", role: "Responsable", name: "Marie Martin" },
-    { identifier: "user", password: "user123", role: "Utilisateur", name: "Pierre Durand" },
+  // Comptes de démonstration
+  const demoAccounts = [
+    { username: "admin", password: "admin123", role: "Administrateur", description: "Accès complet au système" },
+    {
+      username: "manager",
+      password: "manager123",
+      role: "Gestionnaire",
+      description: "Gestion des courriers et validation",
+    },
+    {
+      username: "user",
+      password: "user123",
+      role: "Utilisateur",
+      description: "Consultation et création de courriers",
+    },
   ]
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsLoading(true)
     setError("")
+    setIsLoading(true)
 
-    // Simulation d'authentification
-    setTimeout(() => {
-      const user = demoUsers.find((u) => u.identifier === credentials.identifier && u.password === credentials.password)
+    try {
+      // Simulation de l'authentification
+      await new Promise((resolve) => setTimeout(resolve, 1000))
 
-      if (user) {
-        // Stocker les infos utilisateur (temporaire)
-        localStorage.setItem("user", JSON.stringify(user))
+      const success = await login(credentials.username, credentials.password)
+      if (success) {
         router.push("/")
       } else {
-        setError("Identifiant ou mot de passe incorrect")
+        setError("Identifiants incorrects. Veuillez vérifier votre nom d'utilisateur et mot de passe.")
       }
+    } catch (err) {
+      setError("Une erreur est survenue lors de la connexion. Veuillez réessayer.")
+    } finally {
       setIsLoading(false)
-    }, 1500)
+    }
   }
 
-  const features = [
-    {
-      icon: Mail,
-      title: "Gestion du courrier",
-      description: "Traitement automatisé des courriers entrants et sortants",
-    },
-    {
-      icon: FileText,
-      title: "GED intégrée",
-      description: "Numérisation et archivage électronique des documents",
-    },
-    {
-      icon: Shield,
-      title: "Signature électronique",
-      description: "Parapheur électronique sécurisé et conforme",
-    },
-    {
-      icon: Zap,
-      title: "Workflows automatisés",
-      description: "Circuits de validation personnalisables",
-    },
-  ]
+  const handleDemoLogin = (account: (typeof demoAccounts)[0]) => {
+    setCredentials({ username: account.username, password: account.password })
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 flex items-center justify-center p-4">
       {/* Arrière-plan décoratif */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-emerald-400/20 to-blue-600/20 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-purple-400/10 to-pink-600/10 rounded-full blur-3xl"></div>
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-400/20 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-400/20 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/10 rounded-full blur-3xl"></div>
       </div>
 
-      <div className="relative w-full max-w-6xl mx-auto grid lg:grid-cols-2 gap-8 items-center">
-        {/* Section gauche - Informations */}
-        <div className="hidden lg:block space-y-8">
+      <div className="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        {/* Section gauche - Branding */}
+        <div className="text-center lg:text-left space-y-8">
           <div className="space-y-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-                <Building2 className="h-6 w-6 text-white" />
+            <div className="flex items-center justify-center lg:justify-start space-x-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-xl flex items-center justify-center">
+                <Mail className="h-6 w-6 text-white" />
               </div>
-              <div>
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
-                  LuvviX Courrier
-                </h1>
-                <p className="text-slate-600">Solution de gestion documentaire d'entreprise</p>
-              </div>
+              <h1 className="text-3xl font-bold text-white">LuvviX Courrier</h1>
             </div>
+            <p className="text-xl text-blue-100">Système de gestion électronique de correspondance</p>
+            <p className="text-blue-200 max-w-md">
+              Gérez vos courriers entrants et sortants, numérisez vos documents et automatisez vos workflows de
+              validation avec notre solution complète.
+            </p>
           </div>
 
-          <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-slate-900">Fonctionnalités principales</h2>
-            <div className="grid gap-4">
-              {features.map((feature, index) => (
-                <div
-                  key={index}
-                  className="flex items-start space-x-4 p-4 rounded-xl bg-white/60 backdrop-blur-sm border border-white/20 shadow-sm"
-                >
-                  <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-                    <feature.icon className="h-5 w-5 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900">{feature.title}</h3>
-                    <p className="text-sm text-slate-600">{feature.description}</p>
-                  </div>
-                </div>
-              ))}
+          {/* Fonctionnalités */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center">
+              <Mail className="h-8 w-8 text-blue-300 mx-auto mb-2" />
+              <h3 className="font-semibold text-white mb-1">Courriers</h3>
+              <p className="text-sm text-blue-200">Gestion complète</p>
             </div>
-          </div>
-
-          <div className="flex items-center space-x-4 text-sm text-slate-600">
-            <div className="flex items-center space-x-2">
-              <CheckCircle className="h-4 w-4 text-emerald-600" />
-              <span>Sécurisé</span>
+            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center">
+              <Shield className="h-8 w-8 text-green-300 mx-auto mb-2" />
+              <h3 className="font-semibold text-white mb-1">Sécurité</h3>
+              <p className="text-sm text-blue-200">Données protégées</p>
             </div>
-            <div className="flex items-center space-x-2">
-              <CheckCircle className="h-4 w-4 text-emerald-600" />
-              <span>Conforme RGPD</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <CheckCircle className="h-4 w-4 text-emerald-600" />
-              <span>Support 24/7</span>
+            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center">
+              <Users className="h-8 w-8 text-purple-300 mx-auto mb-2" />
+              <h3 className="font-semibold text-white mb-1">Collaboration</h3>
+              <p className="text-sm text-blue-200">Travail d'équipe</p>
             </div>
           </div>
         </div>
 
         {/* Section droite - Formulaire de connexion */}
-        <div className="w-full max-w-md mx-auto lg:mx-0">
-          <Card className="border-0 shadow-2xl bg-white/80 backdrop-blur-xl">
-            <CardHeader className="space-y-4 pb-8">
-              <div className="flex items-center justify-center lg:hidden">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mb-4">
-                  <Building2 className="h-8 w-8 text-white" />
-                </div>
-              </div>
-              <div className="text-center">
-                <CardTitle className="text-2xl font-bold text-slate-900">Connexion</CardTitle>
-                <CardDescription className="text-slate-600 mt-2">
-                  Accédez à votre espace de travail sécurisé
-                </CardDescription>
-              </div>
+        <div className="w-full max-w-md mx-auto">
+          <Card className="border-0 shadow-2xl bg-white/95 backdrop-blur-sm">
+            <CardHeader className="text-center space-y-2">
+              <CardTitle className="text-2xl font-bold text-slate-900">Connexion</CardTitle>
+              <CardDescription className="text-slate-600">Accédez à votre espace de travail sécurisé</CardDescription>
             </CardHeader>
-
             <CardContent className="space-y-6">
               {error && (
                 <Alert className="border-red-200 bg-red-50">
@@ -173,25 +127,25 @@ export default function LoginPage() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="identifier" className="text-slate-700 font-medium">
-                    Identifiant
+                  <Label htmlFor="username" className="text-sm font-medium text-slate-700">
+                    Nom d'utilisateur
                   </Label>
                   <div className="relative">
-                    <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input
-                      id="identifier"
+                      id="username"
                       type="text"
-                      placeholder="Votre identifiant"
-                      value={credentials.identifier}
-                      onChange={(e) => setCredentials({ ...credentials, identifier: e.target.value })}
-                      className="pl-10 h-12 border-slate-200 focus:border-blue-500 focus:ring-blue-500"
+                      placeholder="Votre nom d'utilisateur"
+                      value={credentials.username}
+                      onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
+                      className="pl-10 bg-slate-50 border-slate-200 focus:bg-white"
                       required
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-slate-700 font-medium">
+                  <Label htmlFor="password" className="text-sm font-medium text-slate-700">
                     Mot de passe
                   </Label>
                   <div className="relative">
@@ -202,71 +156,93 @@ export default function LoginPage() {
                       placeholder="Votre mot de passe"
                       value={credentials.password}
                       onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
-                      className="pl-10 pr-10 h-12 border-slate-200 focus:border-blue-500 focus:ring-blue-500"
+                      className="pl-10 pr-10 bg-slate-50 border-slate-200 focus:bg-white"
                       required
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600"
                     >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4 text-slate-400" />
+                      ) : (
+                        <Eye className="h-4 w-4 text-slate-400" />
+                      )}
+                    </Button>
                   </div>
                 </div>
 
                 <Button
                   type="submit"
-                  className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium shadow-lg"
+                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
                   disabled={isLoading}
                 >
                   {isLoading ? (
-                    <div className="flex items-center space-x-2">
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      <span>Connexion en cours...</span>
-                    </div>
+                    <>
+                      <div className="mr-2 h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                      Connexion...
+                    </>
                   ) : (
-                    "Se connecter"
+                    <>
+                      <Lock className="mr-2 h-4 w-4" />
+                      Se connecter
+                    </>
                   )}
                 </Button>
               </form>
 
               {/* Comptes de démonstration */}
-              <div className="pt-6 border-t border-slate-200">
-                <p className="text-sm text-slate-600 mb-3 text-center">Comptes de démonstration :</p>
+              <div className="space-y-4">
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-slate-200"></div>
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="px-2 bg-white text-slate-500">Comptes de démonstration</span>
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  {demoUsers.map((user, index) => (
+                  {demoAccounts.map((account, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors"
-                      onClick={() => setCredentials({ identifier: user.identifier, password: user.password })}
+                      className="flex items-center justify-between p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                      onClick={() => handleDemoLogin(account)}
                     >
                       <div className="flex items-center space-x-3">
                         <div className="w-8 h-8 bg-gradient-to-br from-slate-400 to-slate-600 rounded-full flex items-center justify-center">
-                          <span className="text-xs font-medium text-white">
-                            {user.name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")}
+                          <span className="text-xs font-bold text-white">
+                            {account.username.charAt(0).toUpperCase()}
                           </span>
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-slate-900">{user.name}</p>
-                          <p className="text-xs text-slate-600">{user.role}</p>
+                          <p className="text-sm font-medium text-slate-900">{account.username}</p>
+                          <p className="text-xs text-slate-600">{account.description}</p>
                         </div>
                       </div>
                       <Badge variant="outline" className="text-xs">
-                        {user.identifier}
+                        {account.role}
                       </Badge>
                     </div>
                   ))}
                 </div>
+
+                <p className="text-xs text-slate-500 text-center">
+                  Cliquez sur un compte pour remplir automatiquement les champs
+                </p>
               </div>
             </CardContent>
           </Card>
 
-          <div className="mt-6 text-center text-sm text-slate-600">
-            <p>© 2024 LuvviX Courrier. Tous droits réservés.</p>
+          {/* Informations de sécurité */}
+          <div className="mt-6 text-center">
+            <p className="text-sm text-blue-200">
+              <Shield className="inline h-4 w-4 mr-1" />
+              Connexion sécurisée SSL/TLS
+            </p>
           </div>
         </div>
       </div>

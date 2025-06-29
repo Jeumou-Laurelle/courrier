@@ -354,3 +354,10 @@ export function useNavigation() {
   }
   return context
 }
+
+/**
+ * Alias simple pour les anciens imports : permet d’utiliser
+ * `import { Navigation } from "@/components/navigation"`
+ * sans modifier tout le code existant.
+ */
+export const Navigation = NavigationProvider

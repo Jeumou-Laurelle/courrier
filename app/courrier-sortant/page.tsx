@@ -43,6 +43,7 @@ import {
   Users,
   Zap,
 } from "lucide-react"
+import { MailComposer } from "@/components/mail-composer"
 
 export default function CourrierSortant() {
   const [selectedMail, setSelectedMail] = useState<number | null>(null)
@@ -599,94 +600,12 @@ export default function CourrierSortant() {
                     Nouveau courrier
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-3xl">
+                <DialogContent className="max-w-7xl h-[90vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>Créer un nouveau courrier sortant</DialogTitle>
-                    <DialogDescription>Rédiger et configurer un nouveau courrier à envoyer</DialogDescription>
+                    <DialogDescription>Utilisez l'interface complète de création de courriers</DialogDescription>
                   </DialogHeader>
-                  <div className="space-y-6 py-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label>Objet</Label>
-                        <Input placeholder="Objet du courrier..." />
-                      </div>
-                      <div>
-                        <Label>Destinataire principal</Label>
-                        <Input placeholder="Nom du destinataire..." />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label>Email</Label>
-                        <Input type="email" placeholder="email@exemple.com" />
-                      </div>
-                      <div>
-                        <Label>Société</Label>
-                        <Input placeholder="Nom de la société..." />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <Label>Catégorie</Label>
-                        <Select>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="reponse">Réponse</SelectItem>
-                            <SelectItem value="contrat">Contrat</SelectItem>
-                            <SelectItem value="invitation">Invitation</SelectItem>
-                            <SelectItem value="notification">Notification</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label>Priorité</Label>
-                        <Select>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="basse">Basse</SelectItem>
-                            <SelectItem value="normale">Normale</SelectItem>
-                            <SelectItem value="haute">Haute</SelectItem>
-                            <SelectItem value="urgente">Urgente</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label>Mode de livraison</Label>
-                        <Select>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="email">Email</SelectItem>
-                            <SelectItem value="courrier">Courrier postal</SelectItem>
-                            <SelectItem value="recommande">Recommandé</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    <div>
-                      <Label>Message</Label>
-                      <Textarea placeholder="Rédigez votre message..." className="min-h-[120px]" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="signature-new" />
-                        <Label htmlFor="signature-new">Signature requise</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="tracking-new" />
-                        <Label htmlFor="tracking-new">Suivi activé</Label>
-                      </div>
-                    </div>
-                    <div className="flex justify-end space-x-2">
-                      <Button variant="outline">Sauvegarder brouillon</Button>
-                      <Button>Créer et envoyer</Button>
-                    </div>
-                  </div>
+                  <MailComposer />
                 </DialogContent>
               </Dialog>
               <Button variant="outline">
