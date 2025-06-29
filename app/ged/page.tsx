@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -9,7 +9,6 @@ import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
   Dialog,
   DialogContent,
@@ -18,181 +17,138 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import {
   FolderOpen,
   FileText,
-  ImageIcon,
-  Video,
-  Music,
   Search,
   Filter,
   Upload,
-  Scan,
   Download,
   Eye,
   Edit,
   Trash2,
   Share2,
+  Archive,
+  Calendar,
+  User,
+  Scan,
+  FileImage,
+  FileIcon as FilePdf,
+  FileSpreadsheet,
+  Grid,
+  List,
+  Plus,
+  MoreHorizontal,
+  Settings,
+  Zap,
+  ScanLine,
+  FileSearch,
   Copy,
   Move,
-  Calendar,
-  HardDrive,
-  Zap,
-  Plus,
-  Grid3X3,
-  List,
-  SortAsc,
-  MoreHorizontal,
-  Folder,
   Star,
 } from "lucide-react"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
 export default function GED() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [selectedFolder, setSelectedFolder] = useState<string>("root")
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedItems, setSelectedItems] = useState<number[]>([])
-  const [scannerDialog, setScannerDialog] = useState(false)
+  const [selectedDocuments, setSelectedDocuments] = useState<number[]>([])
   const [scanProgress, setScanProgress] = useState(0)
   const [isScanning, setIsScanning] = useState(false)
+  const [ocrProgress, setOcrProgress] = useState(0)
+  const [isOcrProcessing, setIsOcrProcessing] = useState(false)
 
   const folders = [
-    { id: "root", name: "Racine", parent: null, path: "/" },
-    { id: "courrier", name: "Courrier", parent: "root", path: "/Courrier" },
-    { id: "contrats", name: "Contrats", parent: "root", path: "/Contrats" },
-    { id: "factures", name: "Factures", parent: "root", path: "/Factures" },
-    { id: "rh", name: "Ressources Humaines", parent: "root", path: "/RH" },
-    { id: "juridique", name: "Juridique", parent: "root", path: "/Juridique" },
-    { id: "archives", name: "Archives", parent: "root", path: "/Archives" },
+    { id: "root", name: "Racine", parent: null, documentCount: 156 },
+    { id: "contracts", name: "Contrats", parent: "root", documentCount: 45 },
+    { id: "invoices", name: "Factures", parent: "root", documentCount: 78 },
+    { id: "hr", name: "Ressources Humaines", parent: "root", documentCount: 23 },
+    { id: "legal", name: "Juridique", parent: "root", documentCount: 10 },
+    { id: "archive", name: "Archives", parent: "root", documentCount: 234 },
   ]
 
   const documents = [
     {
       id: 1,
-      name: "Contrat_ABC_Corp_2024.pdf",
-      type: "PDF",
+      name: "Contrat_ABC_2024.pdf",
+      type: "pdf",
       size: "2.4 MB",
-      folder: "contrats",
       createdDate: "2024-12-29",
       modifiedDate: "2024-12-29",
       author: "Pierre Durand",
-      tags: ["contrat", "2024", "abc-corp"],
-      isStarred: true,
-      hasOCR: true,
+      folder: "contracts",
+      tags: ["Contrat", "Client ABC", "2024"],
+      isOcrProcessed: true,
       ocrText: "Contrat de prestation de services entre LuvviX et ABC Corp...",
-      thumbnail: "/placeholder.svg?height=100&width=100",
+      thumbnail: "/placeholder.svg?height=120&width=120",
+      isStarred: true,
+      version: "1.2",
     },
     {
       id: 2,
-      name: "Facture_2024_001234.pdf",
-      type: "PDF",
+      name: "Facture_001234.pdf",
+      type: "pdf",
       size: "1.8 MB",
-      folder: "factures",
       createdDate: "2024-12-28",
       modifiedDate: "2024-12-28",
-      author: "Service Comptabilité",
-      tags: ["facture", "2024", "comptabilité"],
+      author: "Sophie Leroy",
+      folder: "invoices",
+      tags: ["Facture", "Décembre", "Payée"],
+      isOcrProcessed: true,
+      ocrText: "Facture n°001234 pour prestation de consulting...",
+      thumbnail: "/placeholder.svg?height=120&width=120",
       isStarred: false,
-      hasOCR: true,
-      ocrText: "Facture n°2024-001234 - Montant: 15,000€ HT...",
-      thumbnail: "/placeholder.svg?height=100&width=100",
+      version: "1.0",
     },
     {
       id: 3,
-      name: "Note_Service_Qualite.docx",
-      type: "DOCX",
-      size: "856 KB",
-      folder: "courrier",
+      name: "Rapport_Activite_Q4.docx",
+      type: "document",
+      size: "3.2 MB",
       createdDate: "2024-12-27",
       modifiedDate: "2024-12-29",
-      author: "Marie Dubois",
-      tags: ["note", "qualité", "procédure"],
-      isStarred: false,
-      hasOCR: false,
+      author: "Jean Martin",
+      folder: "root",
+      tags: ["Rapport", "Q4", "Activité"],
+      isOcrProcessed: false,
       ocrText: "",
-      thumbnail: "/placeholder.svg?height=100&width=100",
+      thumbnail: "/placeholder.svg?height=120&width=120",
+      isStarred: true,
+      version: "2.1",
     },
     {
       id: 4,
-      name: "Rapport_Audit_2024.pdf",
-      type: "PDF",
-      size: "5.2 MB",
-      folder: "juridique",
-      createdDate: "2024-12-26",
-      modifiedDate: "2024-12-26",
-      author: "Cabinet Audit",
-      tags: ["audit", "2024", "conformité"],
-      isStarred: true,
-      hasOCR: true,
-      ocrText: "Rapport d'audit de conformité pour l'année 2024...",
-      thumbnail: "/placeholder.svg?height=100&width=100",
-    },
-    {
-      id: 5,
-      name: "Organigramme_2024.png",
-      type: "PNG",
-      size: "1.2 MB",
-      folder: "rh",
-      createdDate: "2024-12-25",
-      modifiedDate: "2024-12-25",
-      author: "Service RH",
-      tags: ["organigramme", "rh", "2024"],
-      isStarred: false,
-      hasOCR: false,
+      name: "Scan_Document_001.pdf",
+      type: "pdf",
+      size: "5.1 MB",
+      createdDate: "2024-12-29",
+      modifiedDate: "2024-12-29",
+      author: "Scanner",
+      folder: "root",
+      tags: ["Scanné", "En cours"],
+      isOcrProcessed: false,
       ocrText: "",
-      thumbnail: "/placeholder.svg?height=100&width=100",
+      thumbnail: "/placeholder.svg?height=120&width=120",
+      isStarred: false,
+      version: "1.0",
     },
   ]
 
   const getFileIcon = (type: string) => {
-    switch (type.toLowerCase()) {
+    switch (type) {
       case "pdf":
-        return <FileText className="h-8 w-8 text-red-600" />
-      case "docx":
-      case "doc":
-        return <FileText className="h-8 w-8 text-blue-600" />
-      case "xlsx":
-      case "xls":
-        return <FileText className="h-8 w-8 text-green-600" />
-      case "png":
-      case "jpg":
-      case "jpeg":
-        return <ImageIcon className="h-8 w-8 text-purple-600" />
-      case "mp4":
-      case "avi":
-        return <Video className="h-8 w-8 text-orange-600" />
-      case "mp3":
-      case "wav":
-        return <Music className="h-8 w-8 text-pink-600" />
+        return <FilePdf className="h-8 w-8 text-red-600" />
+      case "image":
+        return <FileImage className="h-8 w-8 text-blue-600" />
+      case "spreadsheet":
+        return <FileSpreadsheet className="h-8 w-8 text-green-600" />
       default:
         return <FileText className="h-8 w-8 text-slate-600" />
     }
   }
 
-  const getCurrentFolder = () => {
-    return folders.find((f) => f.id === selectedFolder) || folders[0]
-  }
-
-  const getDocumentsInFolder = () => {
-    return documents.filter((doc) => doc.folder === selectedFolder)
-  }
-
-  const filteredDocuments = getDocumentsInFolder().filter(
-    (doc) =>
-      doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (doc.hasOCR && doc.ocrText.toLowerCase().includes(searchQuery.toLowerCase())),
-  )
-
-  const handleScanDocument = async () => {
+  const handleScan = async () => {
     setIsScanning(true)
     setScanProgress(0)
 
@@ -202,493 +158,402 @@ export default function GED() {
         if (prev >= 100) {
           clearInterval(interval)
           setIsScanning(false)
-          setScannerDialog(false)
-          // Ici, on ajouterait le document scanné à la liste
+          // Démarrer l'OCR automatiquement après le scan
+          handleOCR()
           return 100
         }
         return prev + 10
       })
-    }, 500)
+    }, 300)
   }
 
-  const toggleItemSelection = (id: number) => {
-    setSelectedItems((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
+  const handleOCR = async () => {
+    setIsOcrProcessing(true)
+    setOcrProgress(0)
+
+    // Simulation du processus OCR
+    const interval = setInterval(() => {
+      setOcrProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval)
+          setIsOcrProcessing(false)
+          return 100
+        }
+        return prev + 15
+      })
+    }, 400)
   }
 
-  const stats = [
-    {
-      title: "Documents totaux",
-      value: "1,247",
-      icon: FileText,
-      color: "text-blue-600",
-      bgColor: "bg-blue-100",
-    },
-    {
-      title: "Espace utilisé",
-      value: "45.2 GB",
-      icon: HardDrive,
-      color: "text-green-600",
-      bgColor: "bg-green-100",
-    },
-    {
-      title: "Documents OCR",
-      value: "892",
-      icon: Zap,
-      color: "text-purple-600",
-      bgColor: "bg-purple-100",
-    },
-    {
-      title: "Dossiers",
-      value: "156",
-      icon: FolderOpen,
-      color: "text-orange-600",
-      bgColor: "bg-orange-100",
-    },
-  ]
+  const filteredDocuments = documents.filter((doc) => {
+    const matchesSearch =
+      doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      doc.ocrText.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      doc.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+    const matchesFolder = selectedFolder === "root" || doc.folder === selectedFolder
+    return matchesSearch && matchesFolder
+  })
+
+  const toggleDocumentSelection = (docId: number) => {
+    setSelectedDocuments((prev) => (prev.includes(docId) ? prev.filter((id) => id !== docId) : [...prev, docId]))
+  }
 
   return (
-    <div className="p-6 space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">Gestion Électronique de Documents</h1>
-          <p className="text-slate-600">Organisez, recherchez et gérez vos documents numériques</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <Dialog open={scannerDialog} onOpenChange={setScannerDialog}>
-            <DialogTrigger asChild>
-              <Button className="bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800">
-                <Scan className="mr-2 h-4 w-4" />
-                Scanner document
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Scanner un document</DialogTitle>
-                <DialogDescription>
-                  Numérisez un document avec reconnaissance automatique de caractères (OCR)
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-6 py-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Nom du document</Label>
-                    <Input placeholder="Nom du document..." />
-                  </div>
-                  <div>
-                    <Label>Dossier de destination</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Sélectionner un dossier..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {folders
-                          .filter((f) => f.id !== "root")
-                          .map((folder) => (
-                            <SelectItem key={folder.id} value={folder.id}>
-                              {folder.name}
-                            </SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Qualité de scan</Label>
-                    <Select defaultValue="high">
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="low">Basse (150 DPI)</SelectItem>
-                        <SelectItem value="medium">Moyenne (300 DPI)</SelectItem>
-                        <SelectItem value="high">Haute (600 DPI)</SelectItem>
-                        <SelectItem value="ultra">Ultra (1200 DPI)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Format de sortie</Label>
-                    <Select defaultValue="pdf">
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="pdf">PDF (Optimisé)</SelectItem>
-                        <SelectItem value="pdf-searchable">PDF Recherchable (OCR)</SelectItem>
-                        <SelectItem value="jpg">JPEG</SelectItem>
-                        <SelectItem value="png">PNG</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="ocr" defaultChecked />
-                    <Label htmlFor="ocr">Activer la reconnaissance de caractères (OCR)</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="optimize" defaultChecked />
-                    <Label htmlFor="optimize">Optimiser la taille du fichier</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="auto-rotate" />
-                    <Label htmlFor="auto-rotate">Rotation automatique</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="auto-crop" />
-                    <Label htmlFor="auto-crop">Recadrage automatique</Label>
-                  </div>
-                </div>
-
-                {isScanning && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">Numérisation en cours...</span>
-                      <span className="text-sm text-slate-600">{scanProgress}%</span>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900">Gestion Électronique de Documents</h1>
+              <p className="text-slate-600">Organisez, numérisez et recherchez vos documents</p>
+            </div>
+            <div className="flex items-center space-x-3">
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
+                    <Scan className="mr-2 h-4 w-4" />
+                    Scanner Document
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Numérisation de Document</DialogTitle>
+                    <DialogDescription>
+                      Configurez les paramètres de numérisation pour un PDF optimisé
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-6 py-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Qualité de scan</Label>
+                        <Select defaultValue="300">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="150">150 DPI (Rapide)</SelectItem>
+                            <SelectItem value="300">300 DPI (Standard)</SelectItem>
+                            <SelectItem value="600">600 DPI (Haute qualité)</SelectItem>
+                            <SelectItem value="1200">1200 DPI (Très haute qualité)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Format de sortie</Label>
+                        <Select defaultValue="pdf-optimized">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pdf-optimized">PDF Optimisé</SelectItem>
+                            <SelectItem value="pdf-standard">PDF Standard</SelectItem>
+                            <SelectItem value="jpg">JPEG</SelectItem>
+                            <SelectItem value="png">PNG</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
-                    <Progress value={scanProgress} className="h-2" />
-                    <p className="text-sm text-slate-600">
-                      {scanProgress < 30 && "Initialisation du scanner..."}
-                      {scanProgress >= 30 && scanProgress < 60 && "Numérisation du document..."}
-                      {scanProgress >= 60 && scanProgress < 90 && "Traitement OCR en cours..."}
-                      {scanProgress >= 90 && "Optimisation et sauvegarde..."}
-                    </p>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Mode couleur</Label>
+                        <Select defaultValue="color">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="color">Couleur</SelectItem>
+                            <SelectItem value="grayscale">Niveaux de gris</SelectItem>
+                            <SelectItem value="bw">Noir et blanc</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Dossier de destination</Label>
+                        <Select defaultValue="root">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {folders.map((folder) => (
+                              <SelectItem key={folder.id} value={folder.id}>
+                                {folder.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex items-center space-x-2">
+                        <Checkbox id="auto-rotate" defaultChecked />
+                        <Label htmlFor="auto-rotate">Rotation automatique</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Checkbox id="auto-crop" defaultChecked />
+                        <Label htmlFor="auto-crop">Recadrage automatique</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Checkbox id="ocr-enabled" defaultChecked />
+                        <Label htmlFor="ocr-enabled">Activer l'OCR (reconnaissance de caractères)</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Checkbox id="compress" defaultChecked />
+                        <Label htmlFor="compress">Compression avancée pour réduire la taille</Label>
+                      </div>
+                    </div>
+
+                    {(isScanning || isOcrProcessing) && (
+                      <div className="space-y-4">
+                        {isScanning && (
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium">Numérisation en cours...</span>
+                              <span className="text-sm text-slate-600">{scanProgress}%</span>
+                            </div>
+                            <Progress value={scanProgress} className="h-2" />
+                          </div>
+                        )}
+                        {isOcrProcessing && (
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium">Traitement OCR...</span>
+                              <span className="text-sm text-slate-600">{ocrProgress}%</span>
+                            </div>
+                            <Progress value={ocrProgress} className="h-2" />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex justify-end space-x-2">
+                      <Button variant="outline">Annuler</Button>
+                      <Button onClick={handleScan} disabled={isScanning || isOcrProcessing}>
+                        {isScanning ? "Numérisation..." : "Démarrer la numérisation"}
+                      </Button>
+                    </div>
                   </div>
-                )}
+                </DialogContent>
+              </Dialog>
 
-                <div className="flex justify-end space-x-2">
-                  <Button variant="outline" disabled={isScanning}>
-                    Annuler
-                  </Button>
-                  <Button onClick={handleScanDocument} disabled={isScanning}>
-                    {isScanning ? "Numérisation..." : "Démarrer le scan"}
-                  </Button>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-          <Button variant="outline">
-            <Upload className="mr-2 h-4 w-4" />
-            Importer fichiers
-          </Button>
-          <Button variant="outline">
-            <Plus className="mr-2 h-4 w-4" />
-            Nouveau dossier
-          </Button>
+              <Button variant="outline">
+                <Upload className="mr-2 h-4 w-4" />
+                Importer
+              </Button>
+
+              <Button variant="outline">
+                <Plus className="mr-2 h-4 w-4" />
+                Nouveau dossier
+              </Button>
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        {stats.map((stat) => (
-          <Card key={stat.title} className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">{stat.title}</CardTitle>
-              <div className={`p-2 rounded-lg ${stat.bgColor}`}>
-                <stat.icon className={`h-4 w-4 ${stat.color}`} />
-              </div>
+              <CardTitle className="text-sm font-medium text-slate-600">Total Documents</CardTitle>
+              <FileText className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-slate-900">{stat.value}</div>
+              <div className="text-2xl font-bold text-slate-900">1,247</div>
+              <p className="text-xs text-slate-600 mt-1">+12% ce mois-ci</p>
             </CardContent>
           </Card>
-        ))}
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Sidebar - Folders */}
-        <div className="lg:col-span-1">
           <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <FolderOpen className="h-5 w-5" />
-                <span>Dossiers</span>
-              </CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-slate-600">Espace Utilisé</CardTitle>
+              <Archive className="h-4 w-4 text-green-600" />
             </CardHeader>
-            <CardContent className="p-0">
-              <div className="space-y-1">
-                {folders.map((folder) => (
-                  <button
-                    key={folder.id}
-                    onClick={() => setSelectedFolder(folder.id)}
-                    className={`w-full flex items-center space-x-3 px-4 py-3 text-left hover:bg-slate-50 transition-colors ${
-                      selectedFolder === folder.id ? "bg-blue-50 border-r-2 border-blue-600" : ""
-                    }`}
-                  >
-                    <Folder
-                      className={`h-4 w-4 ${selectedFolder === folder.id ? "text-blue-600" : "text-slate-600"}`}
-                    />
-                    <span
-                      className={`text-sm ${selectedFolder === folder.id ? "font-medium text-blue-900" : "text-slate-700"}`}
-                    >
-                      {folder.name}
-                    </span>
-                  </button>
-                ))}
-              </div>
+            <CardContent>
+              <div className="text-2xl font-bold text-slate-900">2.4 GB</div>
+              <p className="text-xs text-slate-600 mt-1">sur 10 GB disponibles</p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-slate-600">Documents OCR</CardTitle>
+              <ScanLine className="h-4 w-4 text-purple-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-slate-900">892</div>
+              <p className="text-xs text-slate-600 mt-1">71% des documents</p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-slate-600">Scans ce mois</CardTitle>
+              <Scan className="h-4 w-4 text-orange-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-slate-900">156</div>
+              <p className="text-xs text-slate-600 mt-1">+23% vs mois dernier</p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Main Content */}
-        <div className="lg:col-span-3 space-y-6">
-          {/* Toolbar */}
-          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center space-x-4">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Sidebar - Folders */}
+          <div className="lg:col-span-1">
+            <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <FolderOpen className="mr-2 h-5 w-5" />
+                  Dossiers
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {folders.map((folder) => (
+                  <div
+                    key={folder.id}
+                    className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-colors ${
+                      selectedFolder === folder.id ? "bg-blue-50 text-blue-700" : "hover:bg-slate-50"
+                    }`}
+                    onClick={() => setSelectedFolder(folder.id)}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <FolderOpen className="h-4 w-4" />
+                      <span className="text-sm font-medium">{folder.name}</span>
+                    </div>
+                    <Badge variant="secondary" className="text-xs">
+                      {folder.documentCount}
+                    </Badge>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Quick Actions */}
+            <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm mt-6">
+              <CardHeader>
+                <CardTitle className="text-lg">Actions rapides</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Button className="w-full justify-start bg-gradient-to-r from-blue-600 to-blue-700">
+                  <FileSearch className="mr-2 h-4 w-4" />
+                  Recherche OCR
+                </Button>
+                <Button variant="outline" className="w-full justify-start bg-transparent">
+                  <Zap className="mr-2 h-4 w-4" />
+                  Traitement par lot
+                </Button>
+                <Button variant="outline" className="w-full justify-start bg-transparent">
+                  <Archive className="mr-2 h-4 w-4" />
+                  Archivage auto
+                </Button>
+                <Button variant="outline" className="w-full justify-start bg-transparent">
+                  <Settings className="mr-2 h-4 w-4" />
+                  Paramètres GED
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Main Content */}
+          <div className="lg:col-span-3">
+            {/* Search and Filters */}
+            <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm mb-6">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4 mb-4">
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
                     <Input
-                      placeholder="Rechercher dans les documents, tags, contenu OCR..."
+                      placeholder="Rechercher dans les noms, contenu OCR, tags..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 w-96"
+                      className="pl-10"
                     />
                   </div>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline">
                     <Filter className="mr-2 h-4 w-4" />
                     Filtres
                   </Button>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Button
-                    variant={viewMode === "grid" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setViewMode("grid")}
-                  >
-                    <Grid3X3 className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant={viewMode === "list" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setViewMode("list")}
-                  >
-                    <List className="h-4 w-4" />
-                  </Button>
-                  <Button variant="outline" size="sm">
-                    <SortAsc className="mr-2 h-4 w-4" />
-                    Trier
-                  </Button>
-                </div>
-              </div>
-
-              {/* Breadcrumb */}
-              <div className="flex items-center space-x-2 text-sm text-slate-600">
-                <FolderOpen className="h-4 w-4" />
-                <span>{getCurrentFolder().path}</span>
-                <Badge variant="outline" className="ml-2">
-                  {filteredDocuments.length} document(s)
-                </Badge>
-              </div>
-
-              {/* Bulk Actions */}
-              {selectedItems.length > 0 && (
-                <div className="flex items-center space-x-2 mt-4 p-3 bg-blue-50 rounded-lg">
-                  <span className="text-sm font-medium text-blue-900">
-                    {selectedItems.length} élément(s) sélectionné(s)
-                  </span>
-                  <div className="flex space-x-2 ml-auto">
-                    <Button size="sm" variant="outline">
-                      <Download className="mr-2 h-4 w-4" />
-                      Télécharger
+                  <div className="flex border rounded-lg">
+                    <Button
+                      variant={viewMode === "grid" ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => setViewMode("grid")}
+                      className="rounded-r-none"
+                    >
+                      <Grid className="h-4 w-4" />
                     </Button>
-                    <Button size="sm" variant="outline">
-                      <Move className="mr-2 h-4 w-4" />
-                      Déplacer
-                    </Button>
-                    <Button size="sm" variant="outline">
-                      <Copy className="mr-2 h-4 w-4" />
-                      Copier
-                    </Button>
-                    <Button size="sm" variant="outline">
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Supprimer
+                    <Button
+                      variant={viewMode === "list" ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => setViewMode("list")}
+                      className="rounded-l-none"
+                    >
+                      <List className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
-              )}
-            </CardContent>
-          </Card>
 
-          {/* Documents */}
-          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-            <CardContent className="p-6">
-              {viewMode === "grid" ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {filteredDocuments.map((doc) => (
-                    <div
-                      key={doc.id}
-                      className={`relative group p-4 border rounded-lg hover:shadow-md transition-all cursor-pointer ${
-                        selectedItems.includes(doc.id) ? "border-blue-500 bg-blue-50" : "border-slate-200"
-                      }`}
-                      onClick={() => toggleItemSelection(doc.id)}
-                    >
-                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
-                              Prévisualiser
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Download className="mr-2 h-4 w-4" />
-                              Télécharger
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Renommer
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Share2 className="mr-2 h-4 w-4" />
-                              Partager
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-red-600">
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Supprimer
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-
-                      {doc.isStarred && <Star className="absolute top-2 left-2 h-4 w-4 text-yellow-500 fill-current" />}
-
-                      <div className="flex flex-col items-center space-y-3">
-                        <div className="relative">
-                          {getFileIcon(doc.type)}
-                          {doc.hasOCR && (
-                            <div className="absolute -bottom-1 -right-1 bg-green-500 rounded-full p-1">
-                              <Zap className="h-3 w-3 text-white" />
-                            </div>
-                          )}
-                        </div>
-                        <div className="text-center w-full">
-                          <p className="font-medium text-sm truncate" title={doc.name}>
-                            {doc.name}
-                          </p>
-                          <p className="text-xs text-slate-600">{doc.size}</p>
-                        </div>
-                        <div className="flex flex-wrap gap-1 justify-center">
-                          {doc.tags.slice(0, 2).map((tag) => (
-                            <Badge key={tag} variant="outline" className="text-xs">
-                              {tag}
-                            </Badge>
-                          ))}
-                          {doc.tags.length > 2 && (
-                            <Badge variant="outline" className="text-xs">
-                              +{doc.tags.length - 2}
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
+                {selectedDocuments.length > 0 && (
+                  <div className="flex items-center space-x-2 p-3 bg-blue-50 rounded-lg">
+                    <span className="text-sm font-medium text-blue-800">
+                      {selectedDocuments.length} document(s) sélectionné(s)
+                    </span>
+                    <div className="flex space-x-1 ml-auto">
+                      <Button size="sm" variant="outline">
+                        <Download className="mr-1 h-3 w-3" />
+                        Télécharger
+                      </Button>
+                      <Button size="sm" variant="outline">
+                        <Move className="mr-1 h-3 w-3" />
+                        Déplacer
+                      </Button>
+                      <Button size="sm" variant="outline">
+                        <Copy className="mr-1 h-3 w-3" />
+                        Copier
+                      </Button>
+                      <Button size="sm" variant="outline">
+                        <Archive className="mr-1 h-3 w-3" />
+                        Archiver
+                      </Button>
                     </div>
-                  ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Documents Grid/List */}
+            <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Documents</CardTitle>
+                    <CardDescription>{filteredDocuments.length} documents trouvés</CardDescription>
+                  </div>
                 </div>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-12">
-                        <Checkbox
-                          checked={selectedItems.length === filteredDocuments.length}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setSelectedItems(filteredDocuments.map((doc) => doc.id))
-                            } else {
-                              setSelectedItems([])
-                            }
-                          }}
-                        />
-                      </TableHead>
-                      <TableHead>Nom</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Taille</TableHead>
-                      <TableHead>Auteur</TableHead>
-                      <TableHead>Modifié</TableHead>
-                      <TableHead>Tags</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
+              </CardHeader>
+              <CardContent>
+                {viewMode === "grid" ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {filteredDocuments.map((doc) => (
-                      <TableRow key={doc.id} className="hover:bg-slate-50">
-                        <TableCell>
-                          <Checkbox
-                            checked={selectedItems.includes(doc.id)}
-                            onCheckedChange={() => toggleItemSelection(doc.id)}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center space-x-3">
-                            <div className="relative">
-                              {getFileIcon(doc.type)}
-                              {doc.hasOCR && (
-                                <div className="absolute -bottom-1 -right-1 bg-green-500 rounded-full p-0.5">
-                                  <Zap className="h-2 w-2 text-white" />
-                                </div>
-                              )}
-                            </div>
-                            <div>
-                              <div className="flex items-center space-x-2">
-                                <span className="font-medium">{doc.name}</span>
-                                {doc.isStarred && <Star className="h-4 w-4 text-yellow-500 fill-current" />}
-                              </div>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{doc.type}</Badge>
-                        </TableCell>
-                        <TableCell>{doc.size}</TableCell>
-                        <TableCell>
+                      <div
+                        key={doc.id}
+                        className={`p-4 border rounded-lg cursor-pointer transition-all hover:shadow-md ${
+                          selectedDocuments.includes(doc.id) ? "border-blue-500 bg-blue-50" : "border-slate-200"
+                        }`}
+                        onClick={() => toggleDocumentSelection(doc.id)}
+                      >
+                        <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center space-x-2">
-                            <Avatar className="h-6 w-6">
-                              <AvatarFallback className="text-xs">
-                                {doc.author
-                                  .split(" ")
-                                  .map((n) => n[0])
-                                  .join("")}
-                              </AvatarFallback>
-                            </Avatar>
-                            <span className="text-sm">{doc.author}</span>
+                            {getFileIcon(doc.type)}
+                            {doc.isStarred && <Star className="h-4 w-4 text-yellow-500 fill-current" />}
                           </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center space-x-2">
-                            <Calendar className="h-4 w-4 text-slate-400" />
-                            <span className="text-sm">{doc.modifiedDate}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex flex-wrap gap-1">
-                            {doc.tags.slice(0, 2).map((tag) => (
-                              <Badge key={tag} variant="outline" className="text-xs">
-                                {tag}
-                              </Badge>
-                            ))}
-                            {doc.tags.length > 2 && (
-                              <Badge variant="outline" className="text-xs">
-                                +{doc.tags.length - 2}
-                              </Badge>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
+                              <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
+                            <DropdownMenuContent>
                               <DropdownMenuItem>
                                 <Eye className="mr-2 h-4 w-4" />
                                 Prévisualiser
@@ -699,37 +564,163 @@ export default function GED() {
                               </DropdownMenuItem>
                               <DropdownMenuItem>
                                 <Edit className="mr-2 h-4 w-4" />
-                                Renommer
+                                Modifier
                               </DropdownMenuItem>
                               <DropdownMenuItem>
                                 <Share2 className="mr-2 h-4 w-4" />
                                 Partager
                               </DropdownMenuItem>
-                              <DropdownMenuSeparator />
                               <DropdownMenuItem className="text-red-600">
                                 <Trash2 className="mr-2 h-4 w-4" />
                                 Supprimer
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
+                        </div>
 
-              {filteredDocuments.length === 0 && (
-                <div className="text-center py-12">
-                  <FolderOpen className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-slate-900 mb-2">Aucun document trouvé</h3>
-                  <p className="text-slate-600">
-                    {searchQuery ? "Aucun document ne correspond à votre recherche" : "Ce dossier est vide"}
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                        <div className="mb-3">
+                          <h3 className="font-medium text-slate-900 truncate">{doc.name}</h3>
+                          <p className="text-sm text-slate-600">
+                            v{doc.version} • {doc.size}
+                          </p>
+                        </div>
+
+                        <div className="space-y-2 mb-3">
+                          <div className="flex items-center text-xs text-slate-500">
+                            <User className="mr-1 h-3 w-3" />
+                            {doc.author}
+                          </div>
+                          <div className="flex items-center text-xs text-slate-500">
+                            <Calendar className="mr-1 h-3 w-3" />
+                            {doc.modifiedDate}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1 mb-3">
+                          {doc.tags.slice(0, 2).map((tag) => (
+                            <Badge key={tag} variant="secondary" className="text-xs">
+                              {tag}
+                            </Badge>
+                          ))}
+                          {doc.tags.length > 2 && (
+                            <Badge variant="secondary" className="text-xs">
+                              +{doc.tags.length - 2}
+                            </Badge>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-2">
+                            {doc.isOcrProcessed ? (
+                              <Badge className="bg-green-100 text-green-800 text-xs">
+                                <FileSearch className="mr-1 h-3 w-3" />
+                                OCR
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className="text-xs">
+                                Sans OCR
+                              </Badge>
+                            )}
+                          </div>
+                          <Checkbox
+                            checked={selectedDocuments.includes(doc.id)}
+                            onChange={() => toggleDocumentSelection(doc.id)}
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {filteredDocuments.map((doc) => (
+                      <div
+                        key={doc.id}
+                        className={`flex items-center space-x-4 p-4 border rounded-lg cursor-pointer transition-all hover:bg-slate-50 ${
+                          selectedDocuments.includes(doc.id) ? "border-blue-500 bg-blue-50" : "border-slate-200"
+                        }`}
+                        onClick={() => toggleDocumentSelection(doc.id)}
+                      >
+                        <Checkbox
+                          checked={selectedDocuments.includes(doc.id)}
+                          onChange={() => toggleDocumentSelection(doc.id)}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+
+                        <div className="flex items-center space-x-3">
+                          {getFileIcon(doc.type)}
+                          {doc.isStarred && <Star className="h-4 w-4 text-yellow-500 fill-current" />}
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-2 mb-1">
+                            <h3 className="font-medium text-slate-900 truncate">{doc.name}</h3>
+                            <span className="text-sm text-slate-500">v{doc.version}</span>
+                          </div>
+                          <div className="flex items-center space-x-4 text-sm text-slate-600">
+                            <span>{doc.size}</span>
+                            <span>{doc.author}</span>
+                            <span>{doc.modifiedDate}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center space-x-2">
+                          {doc.tags.slice(0, 3).map((tag) => (
+                            <Badge key={tag} variant="secondary" className="text-xs">
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+
+                        <div className="flex items-center space-x-2">
+                          {doc.isOcrProcessed ? (
+                            <Badge className="bg-green-100 text-green-800 text-xs">
+                              <FileSearch className="mr-1 h-3 w-3" />
+                              OCR
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-xs">
+                              Sans OCR
+                            </Badge>
+                          )}
+                        </div>
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuItem>
+                              <Eye className="mr-2 h-4 w-4" />
+                              Prévisualiser
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Download className="mr-2 h-4 w-4" />
+                              Télécharger
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Edit className="mr-2 h-4 w-4" />
+                              Modifier
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Share2 className="mr-2 h-4 w-4" />
+                              Partager
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="text-red-600">
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Supprimer
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </div>
