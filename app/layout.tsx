@@ -2,17 +2,16 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
-import { AuthProvider } from "@/components/auth-provider"
 import { ThemeProvider } from "@/components/theme-provider"
-import { Navigation } from "@/components/navigation"
-import { Toaster } from "@/components/ui/sonner"
+import { AuthProvider } from "@/components/auth-provider"
+import { NavigationProvider } from "@/components/navigation"
+import { Toaster } from "@/components/ui/toaster"
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "LuvviX Courrier - Gestion Électronique de Correspondance",
-  description:
-    "Système complet de gestion électronique des courriers avec numérisation, OCR, workflows et signature électronique",
+  title: "LuvviX Courrier - Gestion Électronique de Documents",
+  description: "Solution complète de gestion du courrier et des documents électroniques",
     generator: 'v0.dev'
 }
 
@@ -26,12 +25,9 @@ export default function RootLayout({
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <AuthProvider>
-            <div className="min-h-screen bg-background">
-              <Navigation />
-              <main className="flex-1">{children}</main>
-            </div>
-            <Toaster />
+            <NavigationProvider>{children}</NavigationProvider>
           </AuthProvider>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>
